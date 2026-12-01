@@ -16,7 +16,7 @@ export function createSubmissionUsersAPI(client) {
         return res.data
     }
 
-    const useGetSubmissionUsers = (APIParams = {tag }, useQueryOptions = { staleTime: 50000, placeHolderData : prev => prev || []}) => {
+    const useGetSubmissionUsers = (APIParams = {tag }, useQueryOptions = { staleTime: 50000, placeHolderData : prev => prev || []}) => {
         return useQuery({
             queryKey: ["getSubmissionUsers", APIParams.tag],
             queryFn: () => getSubmissionUsers_API({ ...APIParams }),
@@ -109,11 +109,31 @@ export function createSubmissionUsersAPI(client) {
     }
 
     /**
-     * @description Removes the collaboration access of one user for a submission. Requires the
+     * @description Returns the user tags of the read-only viewers of a submission (granted via explore access requests).
+     * @param {Object} props
+     * @param {String} props.tag The submission tag.
+     * @returns {Array} The user tags of the viewers of the submission.
+     */
+    async function getSubmissionViewers_API({ tag }) {
+        const res = await client.get(`/submissions/${tag}/viewers`)
+        return res.data
+    }
+
+    const useGetSubmissionViewers = (APIParams = { tag }, useQueryOptions = { staleTime: 50000 }) => {
+        return useQuery({
+            queryKey: ["getSubmissionViewers", APIParams.tag],
+            queryFn: () => getSubmissionViewers_API({ ...APIParams }),
+            enabled: !!APIParams.tag,
+            ...useQueryOptions
+        })
+    }
+
+    /**
+     * @description Removes the access (collaborator or viewer) of one user for a submission. Requires the
      * creator of the submission, the head (PI) of the creators research group or a curator.
      * @param {Object} props
      * @param {String} props.tag The submission tag.
-     * @param {String} props.user_tag The user tag whose collaboration access is removed.
+     * @param {String} props.user_tag The user tag whose access is removed.
      * @returns {Boolean} Returns true on success.
      */
     async function deleteSubmissionCollaborator_API({ tag, user_tag }) {
@@ -135,10 +155,8 @@ export function createSubmissionUsersAPI(client) {
         useChangeSubmissionOwner,
         useSetSubmissionCollaborators,
         useGetSubmissionCollaborators,
+        useGetSubmissionViewers,
         useDeleteSubmissionCollaborator
     };
 
 }
-
-
-
