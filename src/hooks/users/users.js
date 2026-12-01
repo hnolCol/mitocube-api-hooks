@@ -68,10 +68,28 @@ export function createCoreUsersAPI(client) {
         })
     }
 
+    /**
+     * @description Returns the full information of all users, including the last login, MFA status and email verification. Requires admin rights. Endpoint: GET '/api/users/full'
+     * @returns {Object} `{ users, roles }` where users is an array of admin user views.
+     */
+    async function getAdminUsers_API() {
+        const res = await client.get('/users/full')
+        return res.data
+    }
+
+    const useGetAdminUsers = (useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getAdminUsers"],
+            queryFn: () => getAdminUsers_API(),
+            ...useQueryOptions
+        })
+    }
+
     return {
         usePostUser,
         usePatchUser,
-        useGetPublicUserByTag
+        useGetPublicUserByTag,
+        useGetAdminUsers
     }
 
 }
