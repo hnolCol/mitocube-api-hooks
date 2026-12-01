@@ -19,6 +19,25 @@ export function createQueryUsersByQueryAPI(client) {
         })
     }
     /**
+     * @description Returns user tags restricted to users that created or collaborate on submissions within the requesting user's submission scope (own research group, collaborated on, consortium-shared and published submissions). Curators/admins get all users. Endpoint: GET '/api/users/q/scope'
+     * @param {Object} props
+     * @param {String} props.search_string
+     * @param {Number[]} props.roles - The user roles (UserRolesEnum ints) to filter for, e.g. [2, 4].
+     * @param {Number} props.limit
+     * @returns {String[]} The user tags.
+     */
+    async function getUsersBySubmissionScopeQuery_API({ search_string, roles, limit }) {
+        const res = await client.get('/users/q/scope', {params : { search_string, roles: Array.isArray(roles) && roles.length > 0 ? roles.join(';') : roles, limit }})
+        return res.data
+    }
+    const useGetUserBySubmissionScopeQuery = (APIParams = {search_string, roles, limit}, useQueryOptions = {staleTime: 500000, placeholderData: (prev) => prev ? prev : []}) => {
+        return useQuery({
+            queryKey: ["getUserSubmissionScopeQuery", APIParams.search_string, APIParams.roles, APIParams.limit],
+            queryFn: () => getUsersBySubmissionScopeQuery_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+    /**
      * @description Changes the role of a user by its tag. Requires admin rights. Endpoint: `/api/users/{user_tag}/role`
      * @param {Object} props 
      * @param {String} props.user_tag - The tag of the user whose role should be changed. 
@@ -37,6 +56,7 @@ export function createQueryUsersByQueryAPI(client) {
     }
     return {
         useGetUserByQuery,
+        useGetUserBySubmissionScopeQuery,
         usePostUserRoleChange
     }
 }
