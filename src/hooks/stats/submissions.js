@@ -278,8 +278,28 @@ const useGetCurrentStateDurations = (APIParams = { states }, useQueryOptions = {
     })
 }
 
+/**
+ * @description Returns the data for the submission heartbeat view: the full state-change history of every submission, the total number of submissions and the cumulative number of submissions per day in each state up to done over the last days days. Endpoint: GET '/api/stats/submissions/heartbeat'. Restricted to curators.
+ * @param {Object} props
+ * @param {Number} [props.days=180] Length of the time window in days ending today.
+ * @returns {Object} { total_submissions, generated_at, submissions: [{ submission_tag, created_at, sample_count, history: [{ state_tag, since }] }], cumulative: [{ date, counts: { "0": n, ..., "4": n } }] }
+ */
+async function getSubmissionHeartbeat_API({ days }) {
+    const res = await client.get(`/stats/submissions/heartbeat`, { params: { days } })
+    return res.data
+}
+
+const useGetSubmissionHeartbeat = (APIParams = { days: 180 }, useQueryOptions = { staleTime: 50000 }) => {
+    return useQuery({
+        queryKey: ["getSubmissionHeartbeat", APIParams.days],
+        queryFn: () => getSubmissionHeartbeat_API({ ...APIParams }),
+        ...useQueryOptions
+    })
+}
+
 return {
     useGetSubmissionDuration,
+    useGetSubmissionHeartbeat,
     useGetCurrentStateDurations,
     useGetSamplesPerSubmission,
     useGetSubmissionCountsByYear,
