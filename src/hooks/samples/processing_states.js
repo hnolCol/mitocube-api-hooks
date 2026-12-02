@@ -125,13 +125,57 @@ export function createSampleProcessingStatesAPI(client) {
         })
     }
 
+    /**
+     * @description Returns the processing state transitions of all samples of a submission,
+     * e.g. to analyze in which state the samples arrived at the facility and how long
+     * they remained in each state. The first transition of a sample (arrival) has
+     * from_state_tag = null, the current state has to_state_tag = null.
+     * @param {Object} props
+     * @param {String} props.tag The submission tag.
+     * @returns {Array} Transitions with sample_tag, from_state_tag, to_state_tag, started_at, ended_at, duration_days.
+     */
+    async function getSubmissionProcessingStateTransitions_API({ tag }) {
+        const res = await client.get(`/samples/submissions/${tag}/processing_state_transitions`)
+        return res.data
+    }
+
+    const useGetSubmissionProcessingStateTransitions = (APIParams = { tag }, useQueryOptions = { staleTime: 60000 }) => {
+        return useQuery({
+            queryKey: ["getSubmissionProcessingStateTransitions", APIParams.tag],
+            queryFn: () => getSubmissionProcessingStateTransitions_API({ ...APIParams }),
+            ...useQueryOptions
+        })
+    }
+
+    /**
+     * @description Returns the sample processing state heartbeat data (curator only):
+     * the full processing state history of every sample, the total number of samples and
+     * the cumulative number of samples per day in each processing state.
+     * @param {Object} props
+     * @param {Number} props.days The number of days to show, ending today (default 180).
+     */
+    async function getSampleProcessingStateHeartbeat_API({ days = 180 }) {
+        const res = await client.get('/samples/processing_state_heartbeat', { params: { days } })
+        return res.data
+    }
+
+    const useGetSampleProcessingStateHeartbeat = (APIParams = { days: 180 }, useQueryOptions = { staleTime: 0 }) => {
+        return useQuery({
+            queryKey: ["getSampleProcessingStateHeartbeat", APIParams.days],
+            queryFn: () => getSampleProcessingStateHeartbeat_API({ ...APIParams }),
+            ...useQueryOptions
+        })
+    }
+
     return {
         useGetSampleProcessingStates,
         useGetSampleProcessingState,
         useGetSampleProcessingStateHistory,
         useSetSampleProcessingState,
         useGetSubmissionSampleProcessingStates,
-        useGetSubmissionProcessingStateCounts
+        useGetSubmissionProcessingStateCounts,
+        useGetSubmissionProcessingStateTransitions,
+        useGetSampleProcessingStateHeartbeat
     };
 
 }
