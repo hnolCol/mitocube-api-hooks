@@ -18,6 +18,7 @@ import { createQuerySymptomsAPI } from "./src/hooks/maintenance/symptoms_query";
 import { createSubmissionQueryAPI } from "./src/hooks/submissions/query";
 import { createSubmissionTitleAPI } from "./src/hooks/submissions/title";
 import { createSubmissionLinksAPI } from "./src/hooks/submissions/links";
+import { createSubmissionSequencesAPI } from "./src/hooks/submissions/sequences";
 import { createCoreMaintenanceEventsAPI } from "./src/hooks/maintenance/events";
 import { createModifyMaintenanceProceduresAPI } from "./src/hooks/maintenance/procedures";
 import { createQueryMaintenanceProceduresAPI} from "./src/hooks/maintenance/procedures_query";
@@ -33,6 +34,7 @@ import { createEditUserAPI } from "./src/hooks/users/edit";
 import { createSubmissionCAAPI } from "./src/hooks/submissions/ca";
 import { createConditionApplicationAPI } from "./src/hooks/condition_applications/condition_applications";
 import { createSampleCoreAPI } from "./src/hooks/samples/samples";
+import { createSampleProcessingStatesAPI } from "./src/hooks/samples/processing_states";
 import { createMetatextAPI } from "./src/hooks/metatext/metatext";
 import { createSubmissionPermissionsAPI } from "./src/hooks/submissions/permissions";
 import { createNewsAPI } from "./src/hooks/news/news";
@@ -211,7 +213,10 @@ export default {
     },
     samples: {
         createSampleCountAPI,
-        createSampleCoreAPI
+        createSampleCoreAPI,
+        processingStates: {
+            createSampleProcessingStatesAPI
+        },
         // useGetSample,  
         // useGetSampleConditionApplications,
         // useGetSampleGenotype,
@@ -230,6 +235,9 @@ export default {
         },
         links: {
             createSubmissionLinksAPI
+        },
+        sequences: {
+            createSubmissionSequencesAPI
         },
         summary: {
             createSubmissionSummaryAPI
