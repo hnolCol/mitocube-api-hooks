@@ -167,6 +167,26 @@ export function createSampleProcessingStatesAPI(client) {
         })
     }
 
+    /**
+     * @description Returns the aggregated processing state flows of all samples
+     * (curator only), for the facility-wide processing flow diagram: for every state
+     * transition the number of samples and the time they remained in the source state
+     * (median, min, max in days). Links starting from null are the arrival of the
+     * samples at the facility.
+     */
+    async function getSampleProcessingFlows_API() {
+        const res = await client.get('/samples/processing_state_flows')
+        return res.data
+    }
+
+    const useGetSampleProcessingFlows = (APIParams = {}, useQueryOptions = { staleTime: 0 }) => {
+        return useQuery({
+            queryKey: ["getSampleProcessingFlows"],
+            queryFn: () => getSampleProcessingFlows_API({ ...APIParams }),
+            ...useQueryOptions
+        })
+    }
+
     return {
         useGetSampleProcessingStates,
         useGetSampleProcessingState,
@@ -175,7 +195,8 @@ export function createSampleProcessingStatesAPI(client) {
         useGetSubmissionSampleProcessingStates,
         useGetSubmissionProcessingStateCounts,
         useGetSubmissionProcessingStateTransitions,
-        useGetSampleProcessingStateHeartbeat
+        useGetSampleProcessingStateHeartbeat,
+        useGetSampleProcessingFlows
     };
 
 }
