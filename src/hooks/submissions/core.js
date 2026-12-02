@@ -132,6 +132,27 @@ export function createSubmissionCoreAPI(client) {
             })
         }
 
+    /**
+     * @description Downloads the submission archive zip (Blob): the submission
+     * folder structure with README and the state report. Only curators and
+     * admins are allowed to download the archive.
+     * @param {Object} props
+     * @param {String} props.tag The submission tag
+     * @returns {Blob} The zip file named after the submission tag.
+     */
+
+    async function getSubmissionArchiveFile_API({ tag }) {
+        const res = await client.get(`/submissions/${tag}/archive`, { responseType: "blob" })
+        return res.data
+        }
+
+    const useDownloadSubmissionArchiveFile = (useMutationOptions = {}) => {
+    return useMutation({
+    mutationFn: (APIParams) => getSubmissionArchiveFile_API({ ...APIParams }),
+    ...useMutationOptions
+            })
+        }
+
     return {
         useGetSubmissionExists,
         useGetSubmissionCreatedAt,
@@ -140,7 +161,8 @@ export function createSubmissionCoreAPI(client) {
         useGetSubmissionProteomes,
         useGetSubmissionTag,
         usePostSubmission,
-        useDownloadSubmissionMarkdownFile
+        useDownloadSubmissionMarkdownFile,
+        useDownloadSubmissionArchiveFile
   };
 }
 
