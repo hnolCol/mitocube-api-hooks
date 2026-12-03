@@ -202,6 +202,17 @@ export function createConsortiumsAPI(client) {
     }
 
     /**
+     * @description Returns the pending consortium share requests the current user filed themselves (requested_by = current user).
+     * @returns {import("./types").ConsortiumShareRequest[]} The users own pending share requests.
+     */
+        async function getMyFiledPendingShareRequests_API() {
+            const res = await client.get('/consortiums/requests/my-pending', {})
+            return res.data
+            }
+            const useGetMyFiledPendingShareRequests = (useQueryOptions = {}) => {
+            return useQuery({queryKey: ["getMyFiledPendingConsortiumShareRequests"], queryFn: () => getMyFiledPendingShareRequests_API(), ...useQueryOptions})
+            }
+    /**
      * @description Approves a pending consortium share request. Requires a head (PI) of the owners research group or a curator. The submission becomes immediately accessible to all members of the consortium.
      * @param {Object} props
      * @param {String} props.consortium_tag
@@ -526,6 +537,7 @@ export function createConsortiumsAPI(client) {
     usePostConsortiumGroups,
     useDeleteConsortiumGroups,
     useGetMyPendingShareRequests,
+    useGetMyFiledPendingShareRequests,
     useApproveConsortiumShareRequest,
     useDenyConsortiumShareRequest,
     useDeleteConsortium,
