@@ -28,7 +28,7 @@ const useGetInstrumentTypes = (APIParams = {}, useQueryOptions = {stateTime : In
  * @returns {String[]} - The tags of the attributes that are Instrument types. 
  */
 async function getInstrumentsByType_API({tag}) {
-    const res = await client.get(`/instruments/`, {params : {type : tag}})
+    const res = await client.get(`/instruments`, {params : {type : tag}})
     return res.data 
 }
 
