@@ -48,8 +48,42 @@ const useGetTokenValid = (APIParams = { tokenString }, queryOptions = {}) => {
   
   
 
+/**
+ * @description Renews the session via the HttpOnly refresh-token cookie. Rotates the
+ * refresh token server-side and sets a fresh access-token cookie.
+ * @returns {import("../../types/authentication").TokenValidResponse} - The session details if the refresh succeeded.
+ */
+async function refreshSession() {
+  const res = await client.post(`/auth/token/refresh`)
+  return res.data
+}
+
+const useRefreshSession = (queryOptions = {}) => {
+  return useMutation({
+    mutationFn: refreshSession,
+    ...queryOptions
+  })
+}
+
+/**
+ * @description Logs out: revokes the refresh token server-side and clears the auth cookies.
+ */
+async function logoutSession() {
+  const res = await client.post(`/auth/token/logout`)
+  return res.data
+}
+
+const useLogoutSession = (queryOptions = {}) => {
+  return useMutation({
+    mutationFn: logoutSession,
+    ...queryOptions
+  })
+}
+
   return {
     useVerifyToken,
-    useGetTokenValid
+    useGetTokenValid,
+    useRefreshSession,
+    useLogoutSession
   };
 }
