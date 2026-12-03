@@ -18,6 +18,7 @@ import { createQuerySymptomsAPI } from "./src/hooks/maintenance/symptoms_query";
 import { createSubmissionQueryAPI } from "./src/hooks/submissions/query";
 import { createSubmissionTitleAPI } from "./src/hooks/submissions/title";
 import { createSubmissionLinksAPI } from "./src/hooks/submissions/links";
+import { createSubmissionSequencesAPI } from "./src/hooks/submissions/sequences";
 import { createCoreMaintenanceEventsAPI } from "./src/hooks/maintenance/events";
 import { createModifyMaintenanceProceduresAPI } from "./src/hooks/maintenance/procedures";
 import { createQueryMaintenanceProceduresAPI} from "./src/hooks/maintenance/procedures_query";
@@ -230,6 +231,9 @@ export default {
         },
         links: {
             createSubmissionLinksAPI
+        },
+        sequences: {
+            createSubmissionSequencesAPI
         },
         summary: {
             createSubmissionSummaryAPI
