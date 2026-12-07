@@ -29,3 +29,40 @@ export function createPostProteomeAPI(client) {
     }
 
 }
+
+export function createPostCustomProteinAPI(client) {
+
+    /**
+     * @description Adds a manually defined protein entry (e.g. an artificial antibody) to a custom
+     * proteome (e.g. the control proteome). Requires at least curator rights. Non-custom (e.g. Uniprot)
+     * proteomes cannot be modified.
+     * @param {Object} props
+     * @param {String} props.proteome_tag - The tag of the custom proteome (e.g. "ctrl")
+     * @param {String} props.tag - The tag of the protein entry
+     * @param {String} props.gene_name - The gene name of the protein
+     * @param {String} props.protein_name - The protein name of the protein
+     * @param {String} props.sequence - The amino acid sequence (optional)
+     * @returns {Object} {message, proteome_tag, protein_tag}
+     */
+    async function postCustomProtein_API({proteome_tag, tag, gene_name, protein_name, sequence = null}){
+        const res = await client.post(`/proteomes/${proteome_tag}/custom_protein`, {
+            tag,
+            gene_name,
+            protein_name,
+            sequence
+        })
+        return res.data
+    }
+
+    const usePostCustomProtein = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => postCustomProtein_API({...APIParams}),
+            ...useMutationOptions
+        })
+    }
+
+    return {
+        usePostCustomProtein
+    }
+
+}

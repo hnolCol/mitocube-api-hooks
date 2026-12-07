@@ -55,7 +55,7 @@ import { createQueryTraitsAPI } from "./src/hooks/attributes/requires";
 import { createModifyGenotypesAPI } from "./src/hooks/genotypes/insert";
 import { createQueryProteomeAPI } from "./src/hooks/proteomes/find";
 import { createQueryProteomeCountsAPI } from "./src/hooks/proteomes/count";
-import { createPostProteomeAPI } from "./src/hooks/proteomes/insert";
+import { createPostProteomeAPI, createPostCustomProteinAPI } from "./src/hooks/proteomes/insert";
 import { createQueryGenotypesAPI } from "./src/hooks/genotypes/query";
 import { createQueryGenotypeConditionApplicationsAPI } from "./src/hooks/genotypes/condition_applications";
 import { createQuerySparePartsAPI } from "./src/hooks/maintenance/sparepart_query";
@@ -208,7 +208,8 @@ export default {
     proteomes: {
         createQueryProteomeAPI,
         createQueryProteomeCountsAPI,
-        createPostProteomeAPI
+        createPostProteomeAPI,
+        createPostCustomProteinAPI
     },
     samples: {
         createSampleCountAPI,
