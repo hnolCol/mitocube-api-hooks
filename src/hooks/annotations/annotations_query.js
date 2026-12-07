@@ -224,11 +224,12 @@ export function createQueryAnnotationsAPI(client) {
    * One-sided Fisher exact test (greater) per annotation against a background universe,
    * Benjamini-Hochberg FDR corrected. The universe is either the union of the proteins
    * quantified in the given submissions (submission-wide) or all proteins of a proteome
-   * (cross-submission comparison of the same proteome).
-   * Endpoint: GET '/api/annotations/analysis/enrichment'
+   * (cross-submission comparison of the same proteome). POST because the target protein
+   * list can be long and would exceed the URL length limit of a GET request.
+   * Endpoint: POST '/api/annotations/analysis/enrichment'
    * @param {Object} props
-   * @param {String} props.target_proteins Semicolon-separated target protein tags.
-   * @param {String} [props.submission_tags] Semicolon-separated submission tags defining the universe.
+   * @param {String[]} props.target_proteins Target protein tags defining the tested list.
+   * @param {String[]} [props.submission_tags] Submission tags defining the universe.
    * @param {String} [props.proteome_tag] Proteome tag defining the universe (alternative to submission_tags).
    * @param {String} [props.group_tag] Restrict tested annotations to this annotation group.
    * @param {String} [props.search_string] Only test annotations whose text/tag contains this string.
@@ -237,17 +238,17 @@ export function createQueryAnnotationsAPI(client) {
    * @returns {Array} Records with annotation_tag, text, target_with_annotation, target_total,
    * universe_with_annotation, universe_total, odds_ratio, p_value, fdr - sorted by p_value.
    */
-  async function getAnnotationEnrichment_API({ target_proteins, submission_tags, proteome_tag, group_tag, search_string, min_overlap, limit }) {
-    const res = await client.get(`/annotations/analysis/enrichment`, {
-      params: { target_proteins, submission_tags, proteome_tag, group_tag, search_string, min_overlap, limit }
+  async function postAnnotationEnrichment_API({ target_proteins, submission_tags, proteome_tag, group_tag, search_string, min_overlap, limit }) {
+    const res = await client.post(`/annotations/analysis/enrichment`, {
+      target_proteins, submission_tags, proteome_tag, group_tag, search_string, min_overlap, limit
     })
     return res.data
   }
 
-  const useGetAnnotationEnrichment = (APIParams = { target_proteins: "", submission_tags: undefined, proteome_tag: undefined, group_tag: undefined, search_string: undefined, min_overlap: 1, limit: undefined }, useQueryOptions = { staleTime: 60000 }) => {
+  const usePostAnnotationEnrichment = (APIParams = { target_proteins: [], submission_tags: undefined, proteome_tag: undefined, group_tag: undefined, search_string: undefined, min_overlap: 1, limit: undefined }, useQueryOptions = { staleTime: 60000 }) => {
     return useQuery({
-      queryKey: ["getAnnotationEnrichment", APIParams.target_proteins, APIParams.submission_tags, APIParams.proteome_tag, APIParams.group_tag, APIParams.search_string, APIParams.min_overlap, APIParams.limit],
-      queryFn: () => getAnnotationEnrichment_API({ ...APIParams }),
+      queryKey: ["postAnnotationEnrichment", APIParams.target_proteins, APIParams.submission_tags, APIParams.proteome_tag, APIParams.group_tag, APIParams.search_string, APIParams.min_overlap, APIParams.limit],
+      queryFn: () => postAnnotationEnrichment_API({ ...APIParams }),
       ...useQueryOptions
     });
   }
@@ -295,7 +296,7 @@ export function createQueryAnnotationsAPI(client) {
         useGetIsProteinInAnnotation,
         useGetProteinsByAnnotation,
         useGetAnnotationPermissions,
-        useGetAnnotationEnrichment,
+        usePostAnnotationEnrichment,
         usePostAnnotationShift
    };
 }

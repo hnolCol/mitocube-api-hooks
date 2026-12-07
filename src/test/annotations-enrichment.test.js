@@ -12,19 +12,19 @@ const createWrapper = () => {
 };
 
 const createMockClient = (handler) => {
-    const get = jest.fn(async (url, config) => ({ data: handler(url, config?.params) }));
-    return { get, post: jest.fn() };
+    const post = jest.fn(async (url, body) => ({ data: handler(url, body) }));
+    return { get: jest.fn(), post };
 };
 
-test("useGetAnnotationEnrichment calls the enrichment endpoint with the universe scope params", async () => {
+test("usePostAnnotationEnrichment posts the enrichment request body with the universe scope params", async () => {
     const records = [{ annotation_tag: "ann_1", p_value: 0.01, fdr: 0.02 }];
     const client = createMockClient(() => records);
-    const { useGetAnnotationEnrichment } = createQueryAnnotationsAPI(client);
+    const { usePostAnnotationEnrichment } = createQueryAnnotationsAPI(client);
 
     const { result } = renderHook(
-        () => useGetAnnotationEnrichment({
-            target_proteins: "P1;P2;P3",
-            submission_tags: "subA;subB",
+        () => usePostAnnotationEnrichment({
+            target_proteins: ["P1", "P2", "P3"],
+            submission_tags: ["subA", "subB"],
             proteome_tag: undefined,
             group_tag: "group_1",
             search_string: undefined,
@@ -35,27 +35,29 @@ test("useGetAnnotationEnrichment calls the enrichment endpoint with the universe
     );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(client.get).toHaveBeenCalledWith(
+    expect(client.post).toHaveBeenCalledWith(
         "/annotations/analysis/enrichment",
-        { params: { target_proteins: "P1;P2;P3", submission_tags: "subA;subB", proteome_tag: undefined, group_tag: "group_1", search_string: undefined, min_overlap: 2, limit: 50 } }
+        { target_proteins: ["P1", "P2", "P3"], submission_tags: ["subA", "subB"], proteome_tag: undefined, group_tag: "group_1", search_string: undefined, min_overlap: 2, limit: 50 }
     );
     expect(result.current.data).toEqual(records);
 });
 
-test("useGetAnnotationEnrichment supports the proteome universe scope", async () => {
+test("usePostAnnotationEnrichment supports the proteome universe scope and long target lists", async () => {
     const client = createMockClient(() => []);
-    const { useGetAnnotationEnrichment } = createQueryAnnotationsAPI(client);
+    const { usePostAnnotationEnrichment } = createQueryAnnotationsAPI(client);
+    const longTarget = Array.from({ length: 2000 }, (_, i) => `P${i}`);
 
     const { result } = renderHook(
-        () => useGetAnnotationEnrichment({ target_proteins: "P1;P2", proteome_tag: "UP000005640" }),
+        () => usePostAnnotationEnrichment({ target_proteins: longTarget, proteome_tag: "UP000005640" }),
         { wrapper: createWrapper() }
     );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(client.get).toHaveBeenCalledWith(
+    expect(client.post).toHaveBeenCalledWith(
         "/annotations/analysis/enrichment",
-        { params: { target_proteins: "P1;P2", submission_tags: undefined, proteome_tag: "UP000005640", group_tag: undefined, search_string: undefined, min_overlap: undefined, limit: undefined } }
+        { target_proteins: longTarget, submission_tags: undefined, proteome_tag: "UP000005640", group_tag: undefined, search_string: undefined, min_overlap: undefined, limit: undefined }
     );
+    expect(client.get).not.toHaveBeenCalled();
 });
 
 test("usePostAnnotationShift posts the protein values payload to the shift endpoint", async () => {
