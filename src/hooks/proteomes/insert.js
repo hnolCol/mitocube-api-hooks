@@ -11,9 +11,12 @@ export function createPostProteomeAPI(client) {
      * @param {Boolean} props.reviewed - If only reviewed proteins from the Uniprot database should be loaded.
      * @returns 
      */
-    async function postProteome_API({tag, reviewed = true}){
+    async function postProteome_API({tag, proteome_tag, reviewed = true}){
+        //accept both tag and proteome_tag - the tag of the proteome is passed as
+        //proteome_tag to the API (missing params result in a 422 from the API).
+        const proteomeTag = proteome_tag ?? tag
         //fetch availabe features from the API. Reconsider /details 
-        const res = await client.post(`/proteomes`,{}, {params : {proteome_tag : tag, reviewed}} )
+        const res = await client.post(`/proteomes`,{}, {params : {proteome_tag : proteomeTag, reviewed}} )
         return res.data
     }
 
