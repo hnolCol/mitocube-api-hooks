@@ -183,6 +183,26 @@ export function createQueryProteomeAPI(client) {
     }
 
 
+    /**
+     *  Get if a proteome was imported with reviewed entries only.
+     *  Used as the default for the reviewed setting when updating a proteome.
+     * @param {Object} props 
+     * @param {String} props.tag The proteome tag
+     * @returns {Boolean}
+     */
+    async function getProteomeIsReviewed_API({tag}) {
+        const res = await client.get(`/proteomes/${tag}/is_reviewed`)
+        return res.data
+    }
+
+    const useGetProteomeIsReviewed = (APIParams = {tag}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getProteomeIsReviewed", APIParams.tag],
+            queryFn: () => getProteomeIsReviewed_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
     return {
         useGetProteomeBySearchString,
         useGetProteome,
@@ -192,6 +212,7 @@ export function createQueryProteomeAPI(client) {
         useGetProteomePermissions,
         useGetCustomProteomes,
         useGetProteomeIsCustom,
+        useGetProteomeIsReviewed,
         useGetProteinExists
 
     }
