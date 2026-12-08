@@ -144,6 +144,26 @@ export function createQueryProteomeAPI(client) {
 
 
     /**
+     *  Get if a protein with the given tag already exists and to which proteome it belongs.
+     * @param {Object} props 
+     * @param {String} props.tag The protein tag
+     * @returns {Object} {exists : Boolean, proteome_tag : String|null}
+     */
+    async function getProteinExists_API({tag}) {
+        const res = await client.get(`/proteomes/protein_exists/${tag}`)
+        return res.data
+    }
+
+    const useGetProteinExists = (APIParams = {tag}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getProteinExists", APIParams.tag],
+            queryFn: () => getProteinExists_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
+
+    /**
      *  Get if a proteome is a custom proteome (e.g. the control proteome).
      * @param {Object} props 
      * @param {String} props.tag The proteome tag
@@ -171,7 +191,8 @@ export function createQueryProteomeAPI(client) {
         useGetProteomeIsUpdating,
         useGetProteomePermissions,
         useGetCustomProteomes,
-        useGetProteomeIsCustom
+        useGetProteomeIsCustom,
+        useGetProteinExists
 
     }
 
