@@ -9,9 +9,10 @@ export function createPostProteomeAPI(client) {
      * @param {Object} props
      * @param {String} props.proteome_tag - Proteome Tag (starting with UP) Mulitple strings should be separated using a semicolon (;) 
      * @param {Boolean} props.reviewed - If only reviewed proteins from the Uniprot database should be loaded.
+     * @param {Boolean} props.one_per_gene - If only the canonical entries (one sequence per gene) should be loaded.
      * @returns 
      */
-    async function postProteome_API({tag, proteome_tag, reviewed = null}){
+    async function postProteome_API({tag, proteome_tag, reviewed = null, one_per_gene = null}){
         //accept both tag and proteome_tag - the tag of the proteome is passed as
         //proteome_tag to the API (missing params result in a 422 from the API).
         const proteomeTag = proteome_tag ?? tag
@@ -19,6 +20,7 @@ export function createPostProteomeAPI(client) {
         //reviewed state of an existing proteome (the API defaults to true for new proteomes).
         const params = {proteome_tag : proteomeTag}
         if (reviewed !== null && reviewed !== undefined) params.reviewed = reviewed
+        if (one_per_gene !== null && one_per_gene !== undefined) params.one_per_gene = one_per_gene
         //fetch availabe features from the API. Reconsider /details 
         const res = await client.post(`/proteomes`,{}, {params} )
         return res.data
