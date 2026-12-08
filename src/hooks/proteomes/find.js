@@ -204,6 +204,27 @@ export function createQueryProteomeAPI(client) {
     }
 
     /**
+     *  Get if a proteome was imported with one sequence per gene (the gene-centric
+     *  canonical entries) instead of all UniprotKB entries of the proteome.
+     *  Used as the default for the one-per-gene setting when updating a proteome.
+     * @param {Object} props 
+     * @param {String} props.tag The proteome tag
+     * @returns {Boolean}
+     */
+    async function getProteomeIsOnePerGene_API({tag}) {
+        const res = await client.get(`/proteomes/${tag}/is_one_per_gene`)
+        return res.data
+    }
+
+    const useGetProteomeIsOnePerGene = (APIParams = {tag}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getProteomeIsOnePerGene", APIParams.tag],
+            queryFn: () => getProteomeIsOnePerGene_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
+    /**
      *  Get the updating state and the insert progress of a proteome.
      *  The progress (n_inserted of n_total entries) refers to the insertion of
      *  the proteome entries into the database. The counters are null while the
@@ -235,6 +256,7 @@ export function createQueryProteomeAPI(client) {
         useGetCustomProteomes,
         useGetProteomeIsCustom,
         useGetProteomeIsReviewed,
+        useGetProteomeIsOnePerGene,
         useGetProteomeUpdateProgress,
         useGetProteinExists
 
