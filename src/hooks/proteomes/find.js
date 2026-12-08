@@ -203,6 +203,28 @@ export function createQueryProteomeAPI(client) {
         })
     }
 
+    /**
+     *  Get the updating state and the insert progress of a proteome.
+     *  The progress (n_inserted of n_total entries) refers to the insertion of
+     *  the proteome entries into the database. The counters are null while the
+     *  proteome is not being updated or while the download is still in progress.
+     * @param {Object} props 
+     * @param {String} props.tag The proteome tag
+     * @returns {Object} {updating, n_total, n_inserted}
+     */
+    async function getProteomeUpdateProgress_API({tag}) {
+        const res = await client.get(`/proteomes/${tag}/update_progress`)
+        return res.data
+    }
+
+    const useGetProteomeUpdateProgress = (APIParams = {tag}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getProteomeUpdateProgress", APIParams.tag],
+            queryFn: () => getProteomeUpdateProgress_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
     return {
         useGetProteomeBySearchString,
         useGetProteome,
@@ -213,6 +235,7 @@ export function createQueryProteomeAPI(client) {
         useGetCustomProteomes,
         useGetProteomeIsCustom,
         useGetProteomeIsReviewed,
+        useGetProteomeUpdateProgress,
         useGetProteinExists
 
     }
