@@ -123,13 +123,55 @@ export function createQueryProteomeAPI(client) {
 
 
 
+    /**
+     *  Get all proteome tags that are custom proteomes (e.g. the control proteome).
+     *  Custom proteomes can be extended by manually inserted protein entries.
+     * @param {Object} props 
+     * @returns {Array<String>} The custom proteome tags
+     */
+    async function getCustomProteomes_API() {
+        const res = await client.get(`/proteomes/custom`)
+        return res.data
+    }
+
+    const useGetCustomProteomes = (APIParams = {}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getCustomProteomes"],
+            queryFn: () => getCustomProteomes_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
+
+    /**
+     *  Get if a proteome is a custom proteome (e.g. the control proteome).
+     * @param {Object} props 
+     * @param {String} props.tag The proteome tag
+     * @returns {Boolean}
+     */
+    async function getProteomeIsCustom_API({tag}) {
+        const res = await client.get(`/proteomes/${tag}/is_custom`)
+        return res.data
+    }
+
+    const useGetProteomeIsCustom = (APIParams = {tag}, useQueryOptions = {}) => {
+        return useQuery({
+            queryKey: ["getProteomeIsCustom", APIParams.tag],
+            queryFn: () => getProteomeIsCustom_API({...APIParams}),
+            ...useQueryOptions
+        })
+    }
+
+
     return {
         useGetProteomeBySearchString,
         useGetProteome,
         useGetProteomeText,
         useGetProteomeCreatedAt,
         useGetProteomeIsUpdating,
-        useGetProteomePermissions
+        useGetProteomePermissions,
+        useGetCustomProteomes,
+        useGetProteomeIsCustom
 
     }
 
