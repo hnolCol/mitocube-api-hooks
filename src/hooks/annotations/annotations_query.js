@@ -284,6 +284,26 @@ export function createQueryAnnotationsAPI(client) {
     });
   }
 
+  /**
+  * @description Lists the proteomes the KEGG metabolic pathway annotation update
+  * applies to (all UniProt reference proteomes in the database, ignoring custom
+  * ones such as the ctrl proteome).
+  * @return {Array} - The UniProt proteome tags.
+  */
+
+  async function getKeggPathwaysProteomes_API() {
+    const res = await client.get(`/annotations/kegg_pathways/proteomes`)
+    return res.data
+  }
+
+  const useGetKeggPathwaysProteomes = (APIParams = {}, useQueryOptions = { staleTime: 60000 }) => {
+    return useQuery({
+        queryKey: ["getKeggPathwaysProteomes"],
+        queryFn: () => getKeggPathwaysProteomes_API({ ...APIParams }),
+        ...useQueryOptions
+    });
+  }
+
   return {
         useGetAnnotationsByTag,
         useGetAnnotationsBySearchString,
