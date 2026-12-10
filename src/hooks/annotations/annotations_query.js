@@ -317,6 +317,7 @@ export function createQueryAnnotationsAPI(client) {
         useGetProteinsByAnnotation,
         useGetAnnotationPermissions,
         usePostAnnotationEnrichment,
-        usePostAnnotationShift
+        usePostAnnotationShift,
+        useGetKeggPathwaysProteomes
    };
 }
