@@ -106,12 +106,34 @@ export function createModifyAnnotationsAPI(client) {
         });
     }
 
+    /**
+     * @description Triggers a background update of the KEGG metabolic pathway
+     * annotations for the given proteomes (or all UniProt reference proteomes
+     * in the database when no proteome tags are given).
+     * @param {Object} props
+     * @param {String} props.proteome_tags - Semicolon-separated UniProt proteome tags
+     * @returns {Object} - Message and the list of proteomes being updated.
+     */
+
+    async function updateKeggPathwayAnnotations_API({ proteome_tags } = {}) {
+        const res = await client.post(`/annotations/kegg_pathways/update`, null, { params: { proteome_tag: proteome_tags } })
+        return res.data
+    }
+
+    const useUpdateKeggPathwayAnnotations = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => updateKeggPathwayAnnotations_API ({ ...APIParams}),
+            ...useMutationOptions
+        });
+    }
+
     return {
         usePostAnnotations,
         useUpdateAnnotations,
         useDeleteAnnotations,
         usePostAnnotationGroup,
         useUpdateAnnotationGroup,
-        useEditAnnotationGroup
+        useEditAnnotationGroup,
+        useUpdateKeggPathwayAnnotations
     };
 }
