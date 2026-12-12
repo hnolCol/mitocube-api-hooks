@@ -34,6 +34,7 @@ import { createEditUserAPI } from "./src/hooks/users/edit";
 import { createSubmissionCAAPI } from "./src/hooks/submissions/ca";
 import { createConditionApplicationAPI } from "./src/hooks/condition_applications/condition_applications";
 import { createSampleCoreAPI } from "./src/hooks/samples/samples";
+import { createSampleProcessingStatesAPI } from "./src/hooks/samples/processing_states";
 import { createMetatextAPI } from "./src/hooks/metatext/metatext";
 import { createSubmissionPermissionsAPI } from "./src/hooks/submissions/permissions";
 import { createNewsAPI } from "./src/hooks/news/news";
@@ -213,7 +214,10 @@ export default {
     },
     samples: {
         createSampleCountAPI,
-        createSampleCoreAPI
+        createSampleCoreAPI,
+        processingStates: {
+            createSampleProcessingStatesAPI
+        },
         // useGetSample,  
         // useGetSampleConditionApplications,
         // useGetSampleGenotype,
