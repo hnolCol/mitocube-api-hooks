@@ -73,7 +73,10 @@ export function createPlatesAPI(client) {
      */
     async function searchPlates_API({ search, user_tag, submission_tag, runlist_tag, trait_tags, created_after, created_before, limit, offset }) {
         const res = await client.get(`/plates/q`, {
-            params: { search, user_tag, submission_tag, runlist_tag, trait_tags, created_after, created_before, limit, offset }
+            params: { search, user_tag, submission_tag, runlist_tag, trait_tags, created_after, created_before, limit, offset },
+            // serialize arrays as repeated keys (trait_tags=a&trait_tags=b) for FastAPI,
+            // not the axios default bracket notation (trait_tags[]=a) which FastAPI ignores
+            paramsSerializer: { indexes: null }
         })
         return res.data
     }
