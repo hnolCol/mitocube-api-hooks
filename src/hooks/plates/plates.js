@@ -72,8 +72,11 @@ export function createPlatesAPI(client) {
      * @param {Number} [props.offset]
      */
     async function searchPlates_API({ search, user_tag, submission_tag, runlist_tag, trait_tags, created_after, created_before, limit, offset }) {
+        // trait_tags is sent as a semicolon-separated string (the app-wide convention for list
+        // query params); the axios default bracket notation (trait_tags[]=a) is not parsed by FastAPI
+        const trait_tags_param = _.isArray(trait_tags) ? _.join(trait_tags, ";") : trait_tags
         const res = await client.get(`/plates/q`, {
-            params: { search, user_tag, submission_tag, runlist_tag, trait_tags, created_after, created_before, limit, offset }
+            params: { search, user_tag, submission_tag, runlist_tag, trait_tags: trait_tags_param, created_after, created_before, limit, offset }
         })
         return res.data
     }
