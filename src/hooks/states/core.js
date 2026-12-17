@@ -109,9 +109,10 @@ export function createStateAPI(client) {
    * @param {Object} props
    * @param {String} props.name - The name of the new state
    * @param {String} props.color - The hex color of the new state
+   * @param {Number} [props.tag] - The optional state tag (display order); allocated by the backend if not given
    */
-  async function postSubmissionState_API({ name, color }) {
-    const res = await client.post(`/states/submissions`, { name, color })
+  async function postSubmissionState_API({ name, color, tag }) {
+    const res = await client.post(`/states/submissions`, { name, color, tag })
     return res.data
   }
 
@@ -127,9 +128,10 @@ export function createStateAPI(client) {
    * @param {Object} props
    * @param {String} props.name - The name of the new state
    * @param {String} props.color - The hex color of the new state
+   * @param {Number} [props.tag] - The optional state tag (display order); allocated by the backend if not given
    */
-  async function postProcessingState_API({ name, color }) {
-    const res = await client.post(`/states/processings`, { name, color })
+  async function postProcessingState_API({ name, color, tag }) {
+    const res = await client.post(`/states/processings`, { name, color, tag })
     return res.data
   }
 
