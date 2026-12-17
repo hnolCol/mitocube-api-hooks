@@ -148,7 +148,12 @@ export function createModifyAnnotationsAPI(client) {
     const useUpdateReactomePathwayAnnotations = (useMutationOptions = {}) => {
         return useMutation({
             mutationFn: (APIParams) => updateReactomePathwayAnnotations_API ({ ...APIParams}),
-    async function updateWikiPathwayAnnotations_API({ proteome_tags } = {}) {
+            ...useMutationOptions
+        });
+    }
+    
+    
+            async function updateWikiPathwayAnnotations_API({ proteome_tags } = {}) {
         const res = await client.post(`/annotations/wikipathways/update`, null, { params: { proteome_tag: proteome_tags } })
         return res.data
     }
@@ -168,7 +173,7 @@ export function createModifyAnnotationsAPI(client) {
         useUpdateAnnotationGroup,
         useEditAnnotationGroup,
         useUpdateKeggPathwayAnnotations,
-        useUpdateReactomePathwayAnnotations
+        useUpdateReactomePathwayAnnotations,
         useUpdateWikiPathwayAnnotations
     };
 }

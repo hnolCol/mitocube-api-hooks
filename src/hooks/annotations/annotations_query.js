@@ -321,7 +321,10 @@ export function createQueryAnnotationsAPI(client) {
     return useQuery({
         queryKey: ["getReactomeProteomes"],
         queryFn: () => getReactomeProteomes_API({ ...APIParams }),
-  async function getWikiPathwaysProteomes_API() {
+    });
+  }
+  
+      async function getWikiPathwaysProteomes_API() {
     const res = await client.get(`/annotations/wikipathways/proteomes`)
     return res.data
   }
@@ -333,6 +336,7 @@ export function createQueryAnnotationsAPI(client) {
         ...useQueryOptions
     });
   }
+    
 
   return {
         useGetAnnotationsByTag,
@@ -349,7 +353,7 @@ export function createQueryAnnotationsAPI(client) {
         usePostAnnotationEnrichment,
         usePostAnnotationShift,
         useGetKeggPathwaysProteomes,
-        useGetReactomeProteomes
+        useGetReactomeProteomes,  
         useGetWikiPathwaysProteomes
    };
 }
