@@ -127,6 +127,27 @@ export function createModifyAnnotationsAPI(client) {
         });
     }
 
+    /**
+     * @description Triggers a background update of the WikiPathways pathway
+     * annotations for the given proteomes (or all UniProt reference proteomes
+     * in the database when no proteome tags are given).
+     * @param {Object} props
+     * @param {String} props.proteome_tags - Semicolon-separated UniProt proteome tags
+     * @returns {Object} - Message and the list of proteomes being updated.
+     */
+
+    async function updateWikiPathwayAnnotations_API({ proteome_tags } = {}) {
+        const res = await client.post(`/annotations/wikipathways/update`, null, { params: { proteome_tag: proteome_tags } })
+        return res.data
+    }
+
+    const useUpdateWikiPathwayAnnotations = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => updateWikiPathwayAnnotations_API ({ ...APIParams}),
+            ...useMutationOptions
+        });
+    }
+
     return {
         usePostAnnotations,
         useUpdateAnnotations,
@@ -134,6 +155,7 @@ export function createModifyAnnotationsAPI(client) {
         usePostAnnotationGroup,
         useUpdateAnnotationGroup,
         useEditAnnotationGroup,
-        useUpdateKeggPathwayAnnotations
+        useUpdateKeggPathwayAnnotations,
+        useUpdateWikiPathwayAnnotations
     };
 }
