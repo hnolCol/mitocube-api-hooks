@@ -127,6 +127,28 @@ export function createModifyAnnotationsAPI(client) {
         });
     }
 
+    /**
+     * @description Triggers a background update of the Reactome pathway
+     * annotations for the given proteomes (or all UniProt reference proteomes
+     * in the database when no proteome tags are given). The database is only
+     * written after the download succeeded for all selected proteomes.
+     * @param {Object} props
+     * @param {String} props.proteome_tags - Semicolon-separated UniProt proteome tags
+     * @returns {Object} - Message and the list of proteomes being updated.
+     */
+
+    async function updateReactomePathwayAnnotations_API({ proteome_tags } = {}) {
+        const res = await client.post(`/annotations/reactome/update`, null, { params: { proteome_tag: proteome_tags } })
+        return res.data
+    }
+
+    const useUpdateReactomePathwayAnnotations = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => updateReactomePathwayAnnotations_API ({ ...APIParams}),
+            ...useMutationOptions
+        });
+    }
+
     return {
         usePostAnnotations,
         useUpdateAnnotations,
@@ -134,6 +156,7 @@ export function createModifyAnnotationsAPI(client) {
         usePostAnnotationGroup,
         useUpdateAnnotationGroup,
         useEditAnnotationGroup,
-        useUpdateKeggPathwayAnnotations
+        useUpdateKeggPathwayAnnotations,
+        useUpdateReactomePathwayAnnotations
     };
 }

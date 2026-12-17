@@ -304,6 +304,26 @@ export function createQueryAnnotationsAPI(client) {
     });
   }
 
+  /**
+  * @description Lists the proteomes the Reactome pathway annotation update
+  * applies to (all UniProt reference proteomes in the database, ignoring custom
+  * ones such as the ctrl proteome).
+  * @return {Array} - The UniProt proteome tags.
+  */
+
+  async function getReactomeProteomes_API() {
+    const res = await client.get(`/annotations/reactome/proteomes`)
+    return res.data
+  }
+
+  const useGetReactomeProteomes = (APIParams = {}, useQueryOptions = { staleTime: 60000 }) => {
+    return useQuery({
+        queryKey: ["getReactomeProteomes"],
+        queryFn: () => getReactomeProteomes_API({ ...APIParams }),
+        ...useQueryOptions
+    });
+  }
+
   return {
         useGetAnnotationsByTag,
         useGetAnnotationsBySearchString,
@@ -318,6 +338,7 @@ export function createQueryAnnotationsAPI(client) {
         useGetAnnotationPermissions,
         usePostAnnotationEnrichment,
         usePostAnnotationShift,
-        useGetKeggPathwaysProteomes
+        useGetKeggPathwaysProteomes,
+        useGetReactomeProteomes
    };
 }
