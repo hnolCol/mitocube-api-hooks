@@ -128,10 +128,13 @@ export function createModifyAnnotationsAPI(client) {
     }
 
     /**
-     * @description Triggers a background update of the Reactome pathway
+     * @description Triggers a background update of the Reactome and Wiki pathway
      * annotations for the given proteomes (or all UniProt reference proteomes
      * in the database when no proteome tags are given). The database is only
      * written after the download succeeded for all selected proteomes.
+     * @description Triggers a background update of the WikiPathways pathway
+     * annotations for the given proteomes (or all UniProt reference proteomes
+     * in the database when no proteome tags are given).
      * @param {Object} props
      * @param {String} props.proteome_tags - Semicolon-separated UniProt proteome tags
      * @returns {Object} - Message and the list of proteomes being updated.
@@ -145,6 +148,14 @@ export function createModifyAnnotationsAPI(client) {
     const useUpdateReactomePathwayAnnotations = (useMutationOptions = {}) => {
         return useMutation({
             mutationFn: (APIParams) => updateReactomePathwayAnnotations_API ({ ...APIParams}),
+    async function updateWikiPathwayAnnotations_API({ proteome_tags } = {}) {
+        const res = await client.post(`/annotations/wikipathways/update`, null, { params: { proteome_tag: proteome_tags } })
+        return res.data
+    }
+
+    const useUpdateWikiPathwayAnnotations = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => updateWikiPathwayAnnotations_API ({ ...APIParams}),
             ...useMutationOptions
         });
     }
@@ -158,5 +169,6 @@ export function createModifyAnnotationsAPI(client) {
         useEditAnnotationGroup,
         useUpdateKeggPathwayAnnotations,
         useUpdateReactomePathwayAnnotations
+        useUpdateWikiPathwayAnnotations
     };
 }

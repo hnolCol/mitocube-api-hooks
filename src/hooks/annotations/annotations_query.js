@@ -306,6 +306,7 @@ export function createQueryAnnotationsAPI(client) {
 
   /**
   * @description Lists the proteomes the Reactome pathway annotation update
+  * @description Lists the proteomes the WikiPathways pathway annotation update
   * applies to (all UniProt reference proteomes in the database, ignoring custom
   * ones such as the ctrl proteome).
   * @return {Array} - The UniProt proteome tags.
@@ -320,6 +321,15 @@ export function createQueryAnnotationsAPI(client) {
     return useQuery({
         queryKey: ["getReactomeProteomes"],
         queryFn: () => getReactomeProteomes_API({ ...APIParams }),
+  async function getWikiPathwaysProteomes_API() {
+    const res = await client.get(`/annotations/wikipathways/proteomes`)
+    return res.data
+  }
+
+  const useGetWikiPathwaysProteomes = (APIParams = {}, useQueryOptions = { staleTime: 60000 }) => {
+    return useQuery({
+        queryKey: ["getWikiPathwaysProteomes"],
+        queryFn: () => getWikiPathwaysProteomes_API({ ...APIParams }),
         ...useQueryOptions
     });
   }
@@ -340,5 +350,6 @@ export function createQueryAnnotationsAPI(client) {
         usePostAnnotationShift,
         useGetKeggPathwaysProteomes,
         useGetReactomeProteomes
+        useGetWikiPathwaysProteomes
    };
 }
