@@ -145,10 +145,10 @@ export function createModifyModularProceduresAPI(client) {
      */
     async function postModularProcedure_API({ title, description, condition_application_tags, condition_application_trees, protocol_tags,
         input_plate_format, input_plate_type, output_plate_format, output_plate_type, input_attribute_tags, output_attribute_tags, success_submission_state,
-        required_submission_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample }) {
+        required_submission_state, success_sample_state, required_sample_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample }) {
         const res = await client.post(`/procedures`, { title, description, condition_application_tags, condition_application_trees, protocol_tags,
             input_plate_format, input_plate_type, output_plate_format, output_plate_type, input_attribute_tags, output_attribute_tags, success_submission_state,
-            required_submission_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample })
+            required_submission_state, success_sample_state, required_sample_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample })
         return res.data
     }
 
@@ -171,10 +171,10 @@ export function createModifyModularProceduresAPI(client) {
      */
     async function updateModularProcedure_API({ tag, title, description, condition_application_tags, condition_application_trees, protocol_tags,
         input_plate_format, input_plate_type, output_plate_format, output_plate_type, input_attribute_tags, output_attribute_tags, success_submission_state,
-        required_submission_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample }) {
+        required_submission_state, success_sample_state, required_sample_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample }) {
         const res = await client.patch(`/procedures/${tag}`, { title, description, condition_application_tags, condition_application_trees, protocol_tags,
             input_plate_format, input_plate_type, output_plate_format, output_plate_type, input_attribute_tags, output_attribute_tags, success_submission_state,
-            required_submission_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample })
+            required_submission_state, success_sample_state, required_sample_state, pubmed_ids, min_output_wells_per_sample, max_output_wells_per_sample })
         return res.data
     }
 
