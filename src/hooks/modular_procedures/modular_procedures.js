@@ -244,6 +244,25 @@ export function createModifyModularProceduresAPI(client) {
     }
 
     /**
+     * @description Deletes a draft modular procedure (curators and admins only). Published
+     * and retired procedures are immutable history and can never be deleted.
+     * @param {Object} props
+     * @param {String} props.tag - The tag of the draft modular procedure to delete.
+     * @returns {Boolean} True if the draft was deleted.
+     */
+    async function deleteModularProcedure_API({ tag }) {
+        const res = await client.delete(`/procedures/${tag}`)
+        return res.data
+    }
+
+    const useDeleteModularProcedure = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => deleteModularProcedure_API({ ...APIParams }),
+            ...useMutationOptions
+        })
+    }
+
+    /**
      * @description Assigns a submission to a modular procedure (curators and admins only).
      * @param {Object} props
      * @param {String} props.tag - The modular procedure tag
@@ -321,6 +340,7 @@ export function createModifyModularProceduresAPI(client) {
         useCreateModularProcedureVersion,
         usePublishModularProcedure,
         useRetireModularProcedure,
+        useDeleteModularProcedure,
         useLinkModularProcedureToSubmission,
         useUnlinkModularProcedureFromSubmission,
         useMarkModularProcedureSubmissionDone,
