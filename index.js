@@ -95,6 +95,8 @@ import { createModifyProtocolAPI } from "./src/hooks/protocols/modify";
 import { createSubmissionProtocolsAPI } from "./src/hooks/submissions/protocols";
 import { createPrecursorAPI } from "./src/hooks/features/precursors";
 import { createPTMSitesAPI } from "./src/hooks/features/ptms";
+import { createModifyModificationsAPI } from "./src/hooks/modifications/modify";
+import { createQueryModificationsAPI } from "./src/hooks/modifications/query";
 import { createPerformanceRunsAPI, createQCStandardsAPI } from "./src/hooks/performance/runs";
 import { createPolicyAPI } from "./src/hooks/policy/policy";
 import { createImpressumAPI } from "./src/hooks/impressum/impressum";
@@ -161,6 +163,10 @@ export default {
     },
     users_query: {
         createQueryUsersByQueryAPI
+    },
+    modifications: {
+        createModifyModificationsAPI,
+        createQueryModificationsAPI
     },
     genotypes: {
         createModifyGenotypesAPI,
