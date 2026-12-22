@@ -32,16 +32,16 @@ function useGetSubmissionPCA(APIParams = {tag, annotation_tag}, useQueryOptions 
  * @param {Boolean} props.impute - Whether to impute missing values.
  * @returns {Object} The PCA data for the submission
  */
-async function getSubmissionVolcano_API({ tag, ca_tag_left, ca_tag_right, annotation_tag,  impute, equal_variance, within_attribute_tags, within_ca_tags }) {
+async function getSubmissionVolcano_API({ tag, ca_tag_left, ca_tag_right, annotation_tag,  impute, equal_variance, within_attribute_tags, within_ca_tags, level, unimod_ids }) {
     const res = await client.get(`/submissions/analysis/${tag}/volcano`, {
-        params: { ca_tag_left, ca_tag_right, annotation_tag, impute, equal_variance, within_attribute_tags, within_ca_tags}
+        params: { ca_tag_left, ca_tag_right, annotation_tag, impute, equal_variance, within_attribute_tags, within_ca_tags, level, unimod_ids}
     })
     return res.data
 }
 
-const useGetSubmissionVolcano = (APIParams = {tag, ca_tag_left, ca_tag_right, annotation_tag, impute : false, equal_variance : false, within_attribute_tags, within_ca_tags}, useQueryOptions = { staleTime: 500}) => {
+const useGetSubmissionVolcano = (APIParams = {tag, ca_tag_left, ca_tag_right, annotation_tag, impute : false, equal_variance : false, within_attribute_tags, within_ca_tags, level, unimod_ids}, useQueryOptions = { staleTime: 500}) => {
     return useQuery({
-        queryKey: ["getSubmissionVolcano", APIParams.tag, APIParams.ca_tag_left, APIParams.ca_tag_right, APIParams.annotation_tag, APIParams.impute, APIParams.equal_variance, APIParams.within_attribute_tags, APIParams.within_ca_tags],
+        queryKey: ["getSubmissionVolcano", APIParams.tag, APIParams.ca_tag_left, APIParams.ca_tag_right, APIParams.annotation_tag, APIParams.impute, APIParams.equal_variance, APIParams.within_attribute_tags, APIParams.within_ca_tags, APIParams.level, APIParams.unimod_ids],
         queryFn: () => getSubmissionVolcano_API({ ...APIParams }),
         ...useQueryOptions
     })
@@ -53,7 +53,7 @@ const useGetSubmissionVolcano = (APIParams = {tag, ca_tag_left, ca_tag_right, an
                 queryKey: ["getVolcanoData", testParam.tag,
                     testParam.ca_tag_left,
                     testParam.ca_tag_right,
-                    testParam.annotation_tag, testParam.impute, testParam.equal_variance, testParam.within_attribute_tags, testParam.within_ca_tags],
+                    testParam.annotation_tag, testParam.impute, testParam.equal_variance, testParam.within_attribute_tags, testParam.within_ca_tags, testParam.level, testParam.unimod_ids],
                 queryFn: () => getSubmissionVolcano_API({ ...testParam }),
                 staleTime: Infinity,
                 ...useQueryOptions
@@ -71,17 +71,17 @@ const useGetSubmissionVolcano = (APIParams = {tag, ca_tag_left, ca_tag_right, an
  * @param {String} props.sample_tags - Semicolon-separated sample tags. If given, the statistics are performed only on this subset of samples.
  * @returns {Object} The heatmap data for the submission
  */
-async function getSubmissionHeatmap_API({ tag, annotation_tag, n_clusters, fdr, sample_tags }) {
+async function getSubmissionHeatmap_API({ tag, annotation_tag, n_clusters, fdr, sample_tags, level, unimod_ids }) {
     const res = await client.get(`/submissions/analysis/${tag}/heatmap`, {
-        params: { annotation_tag, n_clusters, fdr, sample_tags }
+        params: { annotation_tag, n_clusters, fdr, sample_tags, level, unimod_ids }
     })
     return res.data
 }
 
 
-const useGetSubmissionHeatmap = (APIParams = {tag, annotation_tag, n_clusters, fdr, sample_tags}, useQueryOptions = { staleTime: 50000}) => {
+const useGetSubmissionHeatmap = (APIParams = {tag, annotation_tag, n_clusters, fdr, sample_tags, level, unimod_ids}, useQueryOptions = { staleTime: 50000}) => {
     return useQuery({
-        queryKey: ["getSubmissionHeatmap", APIParams.tag, APIParams.annotation_tag, APIParams.n_clusters, APIParams.fdr, APIParams.sample_tags],
+        queryKey: ["getSubmissionHeatmap", APIParams.tag, APIParams.annotation_tag, APIParams.n_clusters, APIParams.fdr, APIParams.sample_tags, APIParams.level, APIParams.unimod_ids],
         queryFn: () => getSubmissionHeatmap_API({ ...APIParams }),
         ...useQueryOptions
     })
