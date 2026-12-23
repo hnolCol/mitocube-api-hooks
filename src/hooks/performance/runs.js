@@ -192,40 +192,21 @@ export function createPerformanceRunsAPI(client) {
 
 export function createQCStandardsAPI(client) {
     /**
-     * @description Returns the available QC standard types (e.g. Cell lysate, Protein). Endpoint: GET '/api/standards/types'
+     * @description Returns the QC standards, optionally filtered by vendor. Requires at least curator rights. Endpoint: GET '/api/standards'
      * @param {Object} props
-     * @returns {String[]} The available QC standard types.
+     * @param {String} [props.vendor] - The vendor to filter the standards by.
+     * @returns {Object[]} The QC standards (tag, name, vendor, description, prefix, condition_application_tags).
      */
-    async function getQCStandardTypes_API({ }) {
-        const res = await client.get(`/standards/types`)
-        return res.data
-    }
-
-    const useGetQCStandardTypes = (APIParams = {}, useQueryOptions = {}) => {
-        return useQuery({
-            queryKey: ["getQCStandardTypes"],
-            queryFn: () => getQCStandardTypes_API({ ...APIParams }),
-            ...useQueryOptions
-        });
-    }
-
-    /**
-     * @description Returns the QC standards, optionally filtered by type and vendor. Requires at least curator rights. Endpoint: GET '/api/standards'
-     * @param {Object} props
-     * @param {String} [props.type] - The type of the standard (e.g. Cell lysate, Protein).
-     * @param {String} [props.vendor] - The vendor of the standard.
-     * @returns {Object[]} The QC standards (tag, vendor, type).
-     */
-    async function getQCStandards_API({ type, vendor }) {
+    async function getQCStandards_API({ vendor }) {
         const res = await client.get(`/standards`, {
-            params: { type, vendor }
+            params: { vendor }
         })
         return res.data
     }
 
-    const useGetQCStandards = (APIParams = { type, vendor }, useQueryOptions = {}) => {
+    const useGetQCStandards = (APIParams = { vendor }, useQueryOptions = {}) => {
         return useQuery({
-            queryKey: ["getQCStandards", APIParams.type, APIParams.vendor],
+            queryKey: ["getQCStandards", APIParams.vendor],
             queryFn: () => getQCStandards_API({ ...APIParams }),
             ...useQueryOptions
         });
@@ -235,7 +216,7 @@ export function createQCStandardsAPI(client) {
      * @description Returns a QC standard by its tag. Requires at least curator rights. Endpoint: GET '/api/standards/{standard_tag}'
      * @param {Object} props
      * @param {String} props.tag - The tag of the QC standard.
-     * @returns {Object} The QC standard data (tag, vendor, type).
+     * @returns {Object} The QC standard data (tag, name, vendor, description, prefix, condition_application_tags).
      */
     async function getQCStandardByTag_API({ tag }) {
         const res = await client.get(`/standards/${tag}`)
@@ -251,16 +232,17 @@ export function createQCStandardsAPI(client) {
     }
 
     /**
-     * @description Inserts a QC standard into the database. Standards are immutable, an existing tag is merged. Requires at least curator rights. Endpoint: POST '/api/standards/insert'
+     * @description Inserts a QC standard into the database. The tag is calculated server-side as a hash of the identity fields (name, vendor); inserting an existing name/vendor combination is idempotent. Requires at least curator rights. Endpoint: POST '/api/standards/insert'
      * @param {Object} props
-     * @param {String} props.tag - The tag of the QC standard.
-     * @param {String} props.vendor - The vendor of the standard.
-     * @param {String} props.type - The type of the standard (e.g. Cell lysate, Protein).
-     * @returns {Boolean} True if the insertion was successful.
+     * @param {String} props.name - The name of the standard (e.g. HeLa digest, BSA), part of the identity hash.
+     * @param {String} props.vendor - The vendor of the standard, part of the identity hash.
+     * @param {String} [props.description] - Free description text of the standard.
+     * @param {String} [props.prefix] - Prefix for potential QC runs generated from this standard (e.g. Digest-QC, MS-QC).
+     * @returns {String} The calculated tag of the standard.
      */
-    async function postQCStandard_API({ tag, vendor, type }) {
+    async function postQCStandard_API({ name, vendor, description, prefix }) {
         const res = await client.post(`/standards/insert`, {
-            tag, vendor, type
+            name, vendor, description, prefix
         })
         return res.data
     }
@@ -268,6 +250,47 @@ export function createQCStandardsAPI(client) {
     const usePostQCStandard = (useMutationOptions = {}) => {
         return useMutation({
             mutationFn: (APIParams) => postQCStandard_API({ ...APIParams }),
+            ...useMutationOptions
+        });
+    }
+
+    /**
+     * @description Updates the mutable metadata (description, prefix) of a QC standard. The identity fields (name, vendor) and hence the tag are immutable. Fields that are not provided are left unchanged. Requires at least curator rights. Endpoint: PUT '/api/standards/{standard_tag}'
+     * @param {Object} props
+     * @param {String} props.tag - The tag of the QC standard.
+     * @param {String} [props.description] - The new description text.
+     * @param {String} [props.prefix] - The new run prefix.
+     * @returns {Boolean} True if the update was successful.
+     */
+    async function putQCStandard_API({ tag, description, prefix }) {
+        const res = await client.put(`/standards/${tag}`, {
+            description, prefix
+        })
+        return res.data
+    }
+
+    const usePutQCStandard = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => putQCStandard_API({ ...APIParams }),
+            ...useMutationOptions
+        });
+    }
+
+    /**
+     * @description Replaces the condition applications linked to a QC standard. New QC runs inserted for this standard copy these condition applications. Requires at least curator rights. Endpoint: PUT '/api/standards/{standard_tag}/condition_applications'
+     * @param {Object} props
+     * @param {String} props.tag - The tag of the QC standard.
+     * @param {String[]} props.condition_application_tags - The tags of the condition applications to link. An empty array removes all links.
+     * @returns {Boolean} True if the links were set.
+     */
+    async function putQCStandardConditionApplications_API({ tag, condition_application_tags }) {
+        const res = await client.put(`/standards/${tag}/condition_applications`, condition_application_tags)
+        return res.data
+    }
+
+    const usePutQCStandardConditionApplications = (useMutationOptions = {}) => {
+        return useMutation({
+            mutationFn: (APIParams) => putQCStandardConditionApplications_API({ ...APIParams }),
             ...useMutationOptions
         });
     }
@@ -291,10 +314,11 @@ export function createQCStandardsAPI(client) {
     }
 
     return {
-        useGetQCStandardTypes,
         useGetQCStandards,
         useGetQCStandardByTag,
         usePostQCStandard,
+        usePutQCStandard,
+        usePutQCStandardConditionApplications,
         useDeleteQCStandard
     };
 }
